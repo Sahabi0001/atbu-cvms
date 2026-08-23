@@ -2,10 +2,11 @@ const mysql = require('mysql2/promise');
 require('dotenv').config();
 
 // Managed database providers (Aiven, PlanetScale, AWS RDS, etc.) require an
-// encrypted connection. Set DB_SSL=true and either DB_CA_CERT (the
-// certificate contents, e.g. pasted into a Render environment variable) or
-// DB_CA_CERT_PATH (a file path) to enable it. Locally against a plain
-// MySQL install, just leave DB_SSL unset.
+// encrypted connection. Set DB_SSL=true to enable it.
+// - If you provide DB_CA_CERT (or DB_CA_CERT_PATH), the connection also
+//   VERIFIES the server's identity against that certificate — the most secure option.
+// - If you don't provide one, the connection is still encrypted, it just
+//   skips verifying the server's identity — fine for a student project / demo.
 function buildSslConfig() {
   if (process.env.DB_SSL !== 'true') return undefined;
 
@@ -18,7 +19,7 @@ function buildSslConfig() {
     ca = fs.readFileSync(process.env.DB_CA_CERT_PATH, 'utf8');
   }
 
-  return ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: true };
+  return ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: false };
 }
 
 const pool = mysql.createPool({
